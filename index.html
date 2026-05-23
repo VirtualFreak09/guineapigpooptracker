@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Guinea Pig World Poop Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet" />
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #ffffff;
+  --surface: #f5f5f5;
+  --surface2: #ebebeb;
+  --border: #d0d0d0;
+  --border-dark: #111;
+  --text: #111111;
+  --muted: #666666;
+  --white: #ffffff;
+  --radius: 0px;
+}
+
+body {
+  font-family: 'Space Mono', monospace;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  padding: 0;
+  overflow-x: hidden;
+}
+
+/* TOP BAR */
+.topbar {
+  background: #111;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.6rem 2rem;
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+.topbar-right { color: #888; }
+
+/* HERO */
+.hero {
+  border-bottom: 3px solid #111;
+  padding: 3rem 2rem 2.5rem;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: 2rem;
+}
+.hero-eyebrow {
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 0.5rem;
+}
+h1 {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(3.5rem, 10vw, 7rem);
+  line-height: 0.9;
+  letter-spacing: 0.02em;
+  color: #111;
+}
+h1 .invert {
+  background: #111;
+  color: #fff;
+  padding: 0 0.15em;
+  display: inline-block;
+}
+.hero-sub {
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 1.7;
+  margin-top: 1rem;
+  max-width: 440px;
+}
+.hero-counter {
+  text-align: right;
+}
+.hero-counter-label {
+  font-size: 9px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+.hero-counter-num {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  line-height: 1;
+  color: #111;
+}
+.live-dot {
+  display: inline-block;
+  width: 7px; height: 7px;
+  background: #111;
+  border-radius: 50%;
+  margin-right: 6px;
+  animation: blink 1.2s infinite;
+}
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+
+/* LAYOUT */
+.main { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 2px solid #111; }
+.panel {
+  padding: 2rem;
+  border-right: 2px solid #111;
+}
+.panel:last-child { border-right: none; }
+.panel-title {
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 1.5rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--border);
+}
+
+/* SLIDERS */
+.slider-block { margin-bottom: 1.75rem; }
+.slider-block:last-child { margin-bottom: 0; }
+.slider-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 8px;
+}
+.slider-name { font-size: 12px; color: #111; font-weight: 700; }
+.slider-val {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 22px;
+  color: #111;
+  line-height: 1;
+}
+.slider-hint { font-size: 9px; color: var(--muted); margin-top: 3px; }
+
+input[type=range] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 2px;
+  background: #111;
+  outline: none;
+  cursor: pointer;
+}
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px; height: 16px;
+  background: #fff;
+  border: 2px solid #111;
+  border-radius: 0;
+  cursor: pointer;
+  transition: background 0.1s;
+}
+input[type=range]::-webkit-slider-thumb:hover { background: #111; }
+input[type=range]::-moz-range-thumb {
+  width: 16px; height: 16px;
+  background: #fff;
+  border: 2px solid #111;
+  border-radius: 0;
+  cursor: pointer;
+}
+
+/* STATS */
+.stats-full {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-bottom: 2px solid #111;
+}
+.stat-box {
+  padding: 1.5rem 1.25rem;
+  border-right: 2px solid #111;
+  position: relative;
+  overflow: hidden;
+}
+.stat-box:last-child { border-right: none; }
+.stat-box.featured { background: #111; }
+.stat-tag {
+  font-size: 9px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+.stat-box.featured .stat-tag { color: #888; }
+.stat-num {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 2.4rem;
+  line-height: 1;
+  color: #111;
+  letter-spacing: 0.02em;
+}
+.stat-box.featured .stat-num { color: #fff; }
+.stat-unit {
+  font-size: 9px;
+  color: var(--muted);
+  margin-top: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+.stat-box.featured .stat-unit { color: #666; }
+
+/* COMPARISONS + FACTS side by side */
+.lower { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 2px solid #111; }
+.lower-panel { padding: 2rem; border-right: 2px solid #111; }
+.lower-panel:last-child { border-right: none; }
+.lower-title {
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 1.5rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.comp-row {
+  display: grid;
+  grid-template-columns: 28px 1fr 48px;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 1.25rem;
+}
+.comp-row:last-child { margin-bottom: 0; }
+.comp-emoji { font-size: 18px; }
+.comp-info {}
+.comp-name { font-size: 11px; color: #111; margin-bottom: 5px; font-weight: 700; }
+.comp-bar-track {
+  height: 4px;
+  background: var(--surface2);
+  overflow: hidden;
+}
+.comp-bar-fill {
+  height: 100%;
+  background: #111;
+  transition: width 0.4s cubic-bezier(0.4,0,0.2,1);
+  min-width: 2px;
+}
+.comp-val {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 18px;
+  color: #111;
+  text-align: right;
+}
+
+/* FACTS */
+.fact-item {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 1.25rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--border);
+}
+.fact-item:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+.fact-num {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 2rem;
+  line-height: 1;
+  color: #111;
+  min-width: 80px;
+}
+.fact-desc {
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 1.6;
+  padding-top: 4px;
+}
+.fact-desc strong { color: #111; }
+
+/* TICKER */
+.ticker-wrap {
+  background: #111;
+  overflow: hidden;
+  white-space: nowrap;
+  padding: 0.6rem 0;
+  border-bottom: 2px solid #111;
+}
+.ticker-inner {
+  display: inline-block;
+  animation: ticker 30s linear infinite;
+}
+.ticker-inner span {
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: #fff;
+  margin-right: 4rem;
+}
+.ticker-inner span.sep { color: #555; margin-right: 4rem; }
+@keyframes ticker { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+
+/* FOOTER */
+footer {
+  padding: 1.5rem 2rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+@media (max-width: 700px) {
+  .hero { grid-template-columns: 1fr; }
+  .hero-counter { text-align: left; }
+  .main { grid-template-columns: 1fr; }
+  .panel { border-right: none; border-bottom: 2px solid #111; }
+  .stats-full { grid-template-columns: 1fr 1fr; }
+  .stat-box { border-bottom: 1px solid #111; }
+  .lower { grid-template-columns: 1fr; }
+  .lower-panel { border-right: none; border-bottom: 2px solid #111; }
+  footer { flex-direction: column; gap: 4px; text-align: center; }
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <span><span class="live-dot"></span>Live estimator — guinea pig poop tracker</span>
+  <span class="topbar-right">v2.0 · Data updated in real time</span>
+</div>
+
+<div class="hero">
+  <div>
+    <p class="hero-eyebrow">🐾 Global statistics · estimated world output</p>
+    <h1>GUINEA<br />PIG <span class="invert">POOP</span><br />TRACKER</h1>
+    <p class="hero-sub">Adjust the parameters. Watch the numbers spiral into absurdity. The math is real. The implications are staggering.</p>
+  </div>
+  <div class="hero-counter">
+    <p class="hero-counter-label">Poops since you opened this page</p>
+    <p class="hero-counter-num" id="sessionCount">0</p>
+  </div>
+</div>
+
+<div class="ticker-wrap">
+  <div class="ticker-inner" id="ticker">
+    <span>Daily world output: <strong id="t1">2.5B pieces</strong></span>
+    <span class="sep">///</span>
+    <span>Yearly mass: <strong id="t2">456,250 tonnes</strong></span>
+    <span class="sep">///</span>
+    <span>Earth laps / day: <strong id="t3">—</strong></span>
+    <span class="sep">///</span>
+    <span>Moon trips / day: <strong id="t4">—</strong></span>
+    <span class="sep">///</span>
+    <span>Daily world output: <strong id="t1b">2.5B pieces</strong></span>
+    <span class="sep">///</span>
+    <span>Yearly mass: <strong id="t2b">456,250 tonnes</strong></span>
+    <span class="sep">///</span>
+    <span>Earth laps / day: <strong id="t3b">—</strong></span>
+    <span class="sep">///</span>
+    <span>Moon trips / day: <strong id="t4b">—</strong></span>
+    <span class="sep">///</span>
+  </div>
+</div>
+
+<div class="main">
+  <div class="panel">
+    <p class="panel-title">Parameters — adjust to recalculate</p>
+
+    <div class="slider-block">
+      <div class="slider-top">
+        <span class="slider-name">World guinea pig population</span>
+        <span class="slider-val" id="popOut">25M</span>
+      </div>
+      <input type="range" id="popSlider" min="1" max="100" step="1" value="25" />
+      <p class="slider-hint">Typical estimates: 10–50 million worldwide</p>
+    </div>
+
+    <div class="slider-block">
+      <div class="slider-top">
+        <span class="slider-name">Poops per pig per day</span>
+        <span class="slider-val" id="poopOut">100</span>
+      </div>
+      <input type="range" id="poopSlider" min="50" max="300" step="10" value="100" />
+      <p class="slider-hint">Real range: 80–200+ per day</p>
+    </div>
+
+    <div class="slider-block">
+      <div class="slider-top">
+        <span class="slider-name">Average poop weight</span>
+        <span class="slider-val" id="weightOut">0.5g</span>
+      </div>
+      <input type="range" id="weightSlider" min="0.1" max="2" step="0.1" value="0.5" />
+      <p class="slider-hint">Weight per individual piece in grams</p>
+    </div>
+
+    <div class="slider-block">
+      <div class="slider-top">
+        <span class="slider-name">Avg poop length</span>
+        <span class="slider-val" id="lenOut">1.5cm</span>
+      </div>
+      <input type="range" id="lenSlider" min="0.5" max="3" step="0.1" value="1.5" />
+      <p class="slider-hint">Used for distance calculations below</p>
+    </div>
+  </div>
+
+  <div class="panel">
+    <p class="panel-title">Output breakdown — per time period</p>
+
+    <div class="slider-block">
+      <div class="slider-top">
+        <span class="slider-name">Number of guinea pigs you own</span>
+        <span class="slider-val" id="myPigsOut">2</span>
+      </div>
+      <input type="range" id="myPigsSlider" min="1" max="20" step="1" value="2" />
+      <p class="slider-hint">Your personal contribution to the crisis</p>
+    </div>
+
+    <div style="margin-top:1.5rem; border-top: 1px solid var(--border); padding-top: 1.5rem;">
+      <p class="panel-title" style="margin-bottom:1rem;">Your pigs' daily output</p>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+        <div>
+          <p class="stat-tag">Pieces / day</p>
+          <p style="font-family:'Bebas Neue',sans-serif;font-size:2rem;line-height:1;" id="myDaily">200</p>
+        </div>
+        <div>
+          <p class="stat-tag">Grams / day</p>
+          <p style="font-family:'Bebas Neue',sans-serif;font-size:2rem;line-height:1;" id="myGrams">100g</p>
+        </div>
+        <div>
+          <p class="stat-tag">Pieces / year</p>
+          <p style="font-family:'Bebas Neue',sans-serif;font-size:2rem;line-height:1;" id="myYearly">73k</p>
+        </div>
+        <div>
+          <p class="stat-tag">kg / year</p>
+          <p style="font-family:'Bebas Neue',sans-serif;font-size:2rem;line-height:1;" id="myKg">36.5kg</p>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top:1.5rem; border-top:1px solid var(--border); padding-top:1rem;">
+      <p class="stat-tag">Your share of world output</p>
+      <div style="height:4px; background:var(--surface2); margin: 6px 0 4px;">
+        <div id="myShareBar" style="height:100%; background:#111; width:0%; transition:width 0.4s;"></div>
+      </div>
+      <p style="font-size:10px; color:var(--muted);" id="myShareLabel">0.000000001% of all guinea pig poops</p>
+    </div>
+  </div>
+</div>
+
+<div class="stats-full">
+  <div class="stat-box featured">
+    <p class="stat-tag">Poops / day (world)</p>
+    <p class="stat-num" id="dailyPoops">2.5B</p>
+    <p class="stat-unit">individual pieces</p>
+  </div>
+  <div class="stat-box">
+    <p class="stat-tag">Poops / year (world)</p>
+    <p class="stat-num" id="yearlyPoops">912B</p>
+    <p class="stat-unit">pieces per year</p>
+  </div>
+  <div class="stat-box">
+    <p class="stat-tag">Poop mass / day</p>
+    <p class="stat-num" id="dailyMass">1,250t</p>
+    <p class="stat-unit">metric tonnes</p>
+  </div>
+  <div class="stat-box">
+    <p class="stat-tag">Poop mass / year</p>
+    <p class="stat-num" id="yearlyMass">456,250t</p>
+    <p class="stat-unit">metric tonnes</p>
+  </div>
+</div>
+
+<div class="lower">
+  <div class="lower-panel">
+    <p class="lower-title">Daily poop mass vs. famous objects</p>
+
+    <div class="comp-row">
+      <span class="comp-emoji">🗼</span>
+      <div class="comp-info">
+        <p class="comp-name">Eiffel Tower — 7,300t</p>
+        <div class="comp-bar-track"><div class="comp-bar-fill" id="barEiffel" style="width:17%;"></div></div>
+      </div>
+      <div class="comp-val" id="valEiffel">0.2×</div>
+    </div>
+    <div class="comp-row">
+      <span class="comp-emoji">🐋</span>
+      <div class="comp-info">
+        <p class="comp-name">Blue whale — 150t</p>
+        <div class="comp-bar-track"><div class="comp-bar-fill" id="barWhale" style="width:80%;"></div></div>
+      </div>
+      <div class="comp-val" id="valWhale">8.3×</div>
+    </div>
+    <div class="comp-row">
+      <span class="comp-emoji">✈️</span>
+      <div class="comp-info">
+        <p class="comp-name">Boeing 747 — 178t</p>
+        <div class="comp-bar-track"><div class="comp-bar-fill" id="barPlane" style="width:70%;"></div></div>
+      </div>
+      <div class="comp-val" id="valPlane">7.0×</div>
+    </div>
+    <div class="comp-row">
+      <span class="comp-emoji">🗽</span>
+      <div class="comp-info">
+        <p class="comp-name">Statue of Liberty — 204t</p>
+        <div class="comp-bar-track"><div class="comp-bar-fill" id="barLiberty" style="width:60%;"></div></div>
+      </div>
+      <div class="comp-val" id="valLiberty">6.1×</div>
+    </div>
+    <div class="comp-row">
+      <span class="comp-emoji">🚀</span>
+      <div class="comp-info">
+        <p class="comp-name">Saturn V rocket — 2,965t</p>
+        <div class="comp-bar-track"><div class="comp-bar-fill" id="barRocket" style="width:40%;"></div></div>
+      </div>
+      <div class="comp-val" id="valRocket">0.4×</div>
+    </div>
+  </div>
+
+  <div class="lower-panel">
+    <p class="lower-title">Distance facts — daily poop lined up end to end</p>
+
+    <div class="fact-item">
+      <p class="fact-num" id="earthCircles">938</p>
+      <p class="fact-desc"><strong>laps of Earth</strong> — circumference 40,075 km</p>
+    </div>
+    <div class="fact-item">
+      <p class="fact-num" id="moonTrips">97</p>
+      <p class="fact-desc"><strong>trips to the Moon</strong> — distance 384,400 km</p>
+    </div>
+    <div class="fact-item">
+      <p class="fact-num" id="sunTrips">0.3</p>
+      <p class="fact-desc"><strong>trips to the Sun</strong> — distance 149.6 million km</p>
+    </div>
+    <div class="fact-item">
+      <p class="fact-num" id="poopPerSec">—</p>
+      <p class="fact-desc"><strong>poops produced every second</strong> worldwide, right now</p>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <span>Guinea pig poop tracker · estimates only · not peer reviewed</span>
+  <span>Built with dedication to the cause</span>
+</footer>
+
+<script>
+  const popSlider    = document.getElementById('popSlider');
+  const poopSlider   = document.getElementById('poopSlider');
+  const weightSlider = document.getElementById('weightSlider');
+  const lenSlider    = document.getElementById('lenSlider');
+  const myPigsSlider = document.getElementById('myPigsSlider');
+
+  let dailyPiecesGlobal = 0;
+  let sessionStart = Date.now();
+
+  function fmt(n) {
+    if (n >= 1e12) return (n / 1e12).toFixed(1) + 'T';
+    if (n >= 1e9)  return (n / 1e9).toFixed(1) + 'B';
+    if (n >= 1e6)  return (n / 1e6).toFixed(1) + 'M';
+    if (n >= 1e3)  return Math.round(n / 1e3).toLocaleString() + 'k';
+    return Math.round(n).toLocaleString();
+  }
+
+  function fmtMass(t) {
+    if (t >= 1e6) return (t / 1e6).toFixed(2) + 'M t';
+    if (t >= 1e3) return Math.round(t).toLocaleString() + 't';
+    return t.toFixed(1) + 't';
+  }
+
+  function fmtDist(n) {
+    if (n >= 1e6) return (n / 1e6).toFixed(1) + 'M';
+    if (n >= 1e3) return Math.round(n / 1e3).toLocaleString() + 'k';
+    return Math.round(n).toLocaleString();
+  }
+
+  function setBar(id, valId, dailyTonnes, ref) {
+    const ratio = dailyTonnes / ref;
+    const pct = Math.min(ratio * 20, 100);
+    document.getElementById(id).style.width = pct.toFixed(1) + '%';
+    document.getElementById(valId).textContent = ratio.toFixed(1) + '×';
+  }
+
+  function update() {
+    const pop    = parseInt(popSlider.value) * 1e6;
+    const poop   = parseInt(poopSlider.value);
+    const weight = parseFloat(weightSlider.value);
+    const len    = parseFloat(lenSlider.value);
+    const myPigs = parseInt(myPigsSlider.value);
+
+    document.getElementById('popOut').textContent    = popSlider.value + 'M';
+    document.getElementById('poopOut').textContent   = poop;
+    document.getElementById('weightOut').textContent = weight.toFixed(1) + 'g';
+    document.getElementById('lenOut').textContent    = len.toFixed(1) + 'cm';
+    document.getElementById('myPigsOut').textContent = myPigs;
+
+    const dailyPieces  = pop * poop;
+    const yearlyPieces = dailyPieces * 365;
+    const dailyTonnes  = (dailyPieces * weight) / 1e6;
+    const yearlyTonnes = dailyTonnes * 365;
+    dailyPiecesGlobal  = dailyPieces;
+
+    document.getElementById('dailyPoops').textContent  = fmt(dailyPieces);
+    document.getElementById('yearlyPoops').textContent = fmt(yearlyPieces);
+    document.getElementById('dailyMass').textContent   = fmtMass(dailyTonnes);
+    document.getElementById('yearlyMass').textContent  = fmtMass(yearlyTonnes);
+
+    // comparisons
+    setBar('barEiffel',  'valEiffel',  dailyTonnes, 7300);
+    setBar('barWhale',   'valWhale',   dailyTonnes, 150);
+    setBar('barPlane',   'valPlane',   dailyTonnes, 178);
+    setBar('barLiberty', 'valLiberty', dailyTonnes, 204);
+    setBar('barRocket',  'valRocket',  dailyTonnes, 2965);
+
+    // distance facts
+    const totalLenKm    = (dailyPieces * len / 100) / 1000;
+    const earthCircles  = totalLenKm / 40075;
+    const moonTrips     = totalLenKm / 384400;
+    const sunTrips      = totalLenKm / 149600000;
+    const poopsPerSec   = Math.round(dailyPieces / 86400);
+
+    document.getElementById('earthCircles').textContent = earthCircles >= 1 ? Math.round(earthCircles).toLocaleString() : earthCircles.toFixed(2);
+    document.getElementById('moonTrips').textContent    = moonTrips >= 1 ? Math.round(moonTrips).toLocaleString() : moonTrips.toFixed(2);
+    document.getElementById('sunTrips').textContent     = sunTrips >= 0.01 ? sunTrips.toFixed(2) : sunTrips.toFixed(4);
+    document.getElementById('poopPerSec').textContent   = poopsPerSec.toLocaleString();
+
+    // my pigs
+    const myDailyPieces = myPigs * poop;
+    const myGrams       = myDailyPieces * weight;
+    const myYearly      = myDailyPieces * 365;
+    const myKgYear      = (myYearly * weight) / 1000;
+    const myShare       = (myDailyPieces / dailyPieces) * 100;
+
+    document.getElementById('myDaily').textContent  = myDailyPieces.toLocaleString();
+    document.getElementById('myGrams').textContent  = myGrams >= 1000 ? (myGrams/1000).toFixed(2)+'kg' : myGrams.toFixed(0)+'g';
+    document.getElementById('myYearly').textContent = fmt(myYearly);
+    document.getElementById('myKg').textContent     = myKgYear.toFixed(1) + 'kg';
+
+    const sharePct = Math.min(myShare * 1e7, 100);
+    document.getElementById('myShareBar').style.width = sharePct.toFixed(2) + '%';
+    document.getElementById('myShareLabel').textContent = myShare.toExponential(2) + '% of all world guinea pig poops';
+
+    // ticker
+    const tickerVals = [fmt(dailyPieces), fmtMass(yearlyTonnes), Math.round(earthCircles).toLocaleString(), Math.round(moonTrips).toLocaleString()];
+    ['t1','t2','t3','t4','t1b','t2b','t3b','t4b'].forEach((id, i) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = tickerVals[i % 4];
+    });
+  }
+
+  // session counter
+  function updateSession() {
+    const elapsed = (Date.now() - sessionStart) / 1000;
+    const perSec  = dailyPiecesGlobal / 86400;
+    document.getElementById('sessionCount').textContent = Math.floor(perSec * elapsed).toLocaleString();
+  }
+
+  popSlider.addEventListener('input', update);
+  poopSlider.addEventListener('input', update);
+  weightSlider.addEventListener('input', update);
+  lenSlider.addEventListener('input', update);
+  myPigsSlider.addEventListener('input', update);
+
+  update();
+  setInterval(updateSession, 100);
+</script>
+</body>
+</html>
